@@ -1,0 +1,135 @@
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: #0d1117; /* Dark background color */
+    color: #e6edf3; /* Light grey text */
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+}
+
+/*.main-header {
+    text-align: center;
+    padding: 60px 20px;
+    background: #0d1117;
+    border-bottom: 2px solid #2f363d;
+}*/
+
+.main-header {
+    text-align: center;
+    padding: 60px 20px;
+    background: 
+        linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+/*        url('https://wallpaper.forfun.com/fetch/f2/f2bad92df839b2128030002fd46a8d94.jpeg') no-repeat center center;*/
+        url('https://wallpapers.com/images/hd/ai-1454-x-900-wallpaper-9cqsh5rq507uxapg.jpg') no-repeat center center;
+
+    background-size: cover;
+    border-bottom: 2px solid #2f363d;
+    color: #fff; /* Ensure text is white for contrast */
+}
+
+h1, h2, h3 {
+    color: #58a6ff; /* A vibrant blue for headings */
+    font-weight: 700;
+}
+
+h1 {
+    color: #fff;
+}
+
+main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+section {
+    padding: 40px 0;
+}
+
+.intro-section p {
+    font-size: 1.2rem;
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.application-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+}
+
+.app-card {
+    background-color: #161b22;
+    padding: 20px;
+    border-radius: 8px;
+    flex: 1 1 250px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease;
+}
+
+.app-card:hover {
+    transform: translateY(-5px);
+}
+
+.code-section {
+    text-align: center;
+}
+
+pre {
+    background-color: #010409;
+    color: #e6edf3;
+    padding: 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    text-align: left;
+    white-space: pre;
+}
+
+code {
+    display: block;
+}
+
+#copy-button {
+    background-color: #58a6ff;
+    color: #0d1117;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 700;
+    margin-top: 10px;
+    transition: background-color 0.3s ease;
+}
+
+#copy-button:hover {
+    background-color: #388bfd;
+}
+
+.learn-more {
+    text-align: center;
+}
+
+.cta-button {
+    display: inline-block;
+    background-color: #58a6ff;
+    color: #0d1117;
+    text-decoration: none;
+    padding: 12px 24px;
+    border-radius: 5px;
+    font-weight: 700;
+    margin: 10px;
+    transition: background-color 0.3s ease;
+}
+
+.cta-button:hover {
+    background-color: #388bfd;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    border-top: 1px solid #2f363d;
+    margin-top: 40px;
+}

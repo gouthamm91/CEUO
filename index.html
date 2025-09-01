@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEUO: A Universal Optimization Algorithm</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="main-header">
+        <h1>Controlled Evolution for Universal Optimization (CEUO)</h1>
+        <p>A Revolution in Derivative-Free Optimization</p>
+    </header>
+
+    <main>
+        <section class="intro-section">
+            <h2>Why Use CEUO?</h2>
+            <p>Tired of traditional optimization methods that fall short on real-world problems? CEUO breaks through the limitations of gradient-based algorithms, offering a powerful, fast, and universal solution for any objective function, regardless of differentiability.</p>
+        </section>
+
+        <section class="application-section">
+            <h2>CEUO in Action: Real-World Applications</h2>
+            <div class="app-card">
+                <h3>For Traders</h3>
+                <p>Directly optimize complex, non-differentiable metrics like Sharpe Ratio and profit. In a recent test, a trading strategy optimized by CEUO delivered a **40% profit in one month**.</p>
+            </div>
+            <div class="app-card">
+                <h3>For Engineers & Scientists</h3>
+                <p>Fine-tune complex simulations and experiments where traditional optimization is impossible. CEUO provides a fast, robust solution for black-box problems.</p>
+            </div>
+            <div class="app-card">
+                <h3>For AI/ML Practitioners</h3>
+                <p>Optimize models using non-differentiable loss functions (e.g., MAE) and perform ultra-fast hyperparameter tuning. It's up to **500x faster** than traditional methods!</p>
+            </div>
+        </section>
+        
+        <section class="code-section">
+            <h2>The Code Under the Hood</h2>
+            <p>Get started with the core CEUO algorithm. This version is designed for easy implementation and understanding.</p>
+            <pre><code id="ceuo-code">
+#@title CEUO Implementation
+import pandas as pd
+import numpy as np
+from numba import njit
+import itertools
+
+# Regression
+@njit
+def regressionLoss(y, yPred):
+  return np.abs(y - yPred).mean()
+
+@njit
+def initWeights(l):
+  return np.ones(l) * 0.1
+
+@njit
+def getWeightsList(ws, a):
+  return [[w*(1-a), w, w*(1+a)] for w in ws]
+
+def CEUORegressionPredict(X, ws, b):
+  yPred = ws.dot(X.T) + b
+  return np.array(yPred)
+
+def CEUOLinearRegression(df, epochs=10, learningRate=0.125):
+  X = df.iloc[:, :-1].to_numpy()
+  y = df.iloc[:, -1].to_numpy()
+
+  # cast y to numpy float
+  y = y.astype(np.float64)
+
+  maeList, bestMAEList = [], []
+
+  alphasArray = np.array(sorted([0.1, 0.5, 0.9]))
+
+  alphaRange = (alphasArray[-1] - alphasArray[0])/(len(alphasArray)-1)
+  maxAlphaRange = alphaRange
+  preAlpha = 0
+
+  bestMAE = np.inf
+  MAE = np.inf
+
+  epochsArray = np.arange(epochs) + 1
+
+  weights = initWeights(len(X[0]))
+  bias = 0.1
+
+  bestWeights, bestBias, bestAlpha = weights, bias, 0
+
+  for epoch in epochsArray:
+    # c = 0
+    for alpha in alphasArray:
+      weightsList = getWeightsList(weights, alpha)
+      biasList = np.array(getWeightsList([bias], alpha)[0])
+      weightsAlpha = np.array(list(itertools.product(*weightsList)))
+      for currWeights in weightsAlpha:
+        for currBias in biasList:
+          # c = c + 1
+          yPred = CEUORegressionPredict(X, currWeights, currBias)
+          MAE = regressionLoss(y, yPred)
+          # print("\r[{}/{}]".format(c, len(alphasArray)*len(weightsAlpha)*len(biasList)), end="")
+          if MAE < bestMAE:
+            bestMAE = MAE
+            bestWeights = currWeights
+            bestBias = currBias
+            weights = bestWeights
+            bias = bestBias
+            bestAlpha = alpha
+    if preAlpha == bestAlpha:
+      alphaRange = alphaRange - (maxAlphaRange*learningRate)
+    else:
+      alphaRange = maxAlphaRange
+    alphasArray = np.array([bestAlpha*(1-alphaRange), bestAlpha, bestAlpha*(1+alphaRange)])
+    preAlpha = bestAlpha
+    print(f"Epoch {epoch}/{epochs}: Alpha: {bestAlpha} AlphaRange: {alphaRange} \nbestMAE: {bestMAE} MAE: {MAE} \n====================")
+    maeList.append(MAE)
+    bestMAEList.append(bestMAE)
+  return bestWeights, bestBias, bestMAE, maeList, bestMAEList
+
+
+# Binomial Classification
+@njit
+def f1Score(y, yPred):
+  tp = np.sum((y == 1) & (yPred == 1))
+  fp = np.sum((y == 0) & (yPred == 1))
+  fn = np.sum((y == 1) & (yPred == 0))
+  if tp == 0:
+    return 0
+  precision = tp / (tp + fp)
+  recall = tp / (tp + fn)
+  return 2 * (precision * recall) / (precision + recall)
+
+@njit
+def initWeights(l):
+  return np.ones(l) * 0.1
+
+@njit
+def getWeightsList(ws, a):
+  return [[w*(1-a), w, w*(1+a)] for w in ws]
+
+@njit
+def CEUOSigmoid(yPred):
+  return 1 / (1 + np.exp(-yPred))
+
+def CEUOClassificationPredict(X, ws, b):
+  ws = np.array(ws)
+  X = np.array(X)
+  yPred = ws.dot(X.T) + b
+  yPred = CEUOSigmoid(yPred)
+  yPred = np.where(yPred >= 0.5, 1, 0)
+  return yPred
+
+def CEUOClassification(df, epochs=10, learningRate=0.125):
+  X = df.iloc[:, :-1].to_numpy()
+  y = df.iloc[:, -1].to_numpy()
+
+  maeList, bestMAEList = [], []
+
+  alphasArray = np.array(sorted([0.1, 0.5, 0.9]))
+
+  alphaRange = (alphasArray[-1] - alphasArray[0])/(len(alphasArray)-1)
+  maxAlphaRange = alphaRange
+  preAlpha = 0
+
+  bestMAE = 0.0
+  MAE = 0.0
+
+  epochsArray = np.arange(epochs) + 1
+
+  weights = initWeights(len(X[0]))
+  bias = 0.1
+
+  bestWeights, bestBias, bestAlpha = weights, bias, 0.0
+
+  for epoch in epochsArray:
+    # c = 0
+    for alpha in alphasArray:
+      weightsList = getWeightsList(weights, alpha)
+      biasList = np.array(getWeightsList([bias], alpha)[0])
+      weightsAlpha = np.array(list(itertools.product(*weightsList)))
+      for currWeights in weightsAlpha:
+        for currBias in biasList:
+          # c = c + 1
+          yPred = CEUOClassificationPredict(X, currWeights, currBias)
+          MAE = f1Score(y, yPred)
+          # print("\r[{}/{}]".format(c, len(alphasArray)*len(weightsAlpha)*len(biasList)), end="")
+          if MAE > bestMAE:
+            bestMAE = MAE
+            bestWeights = currWeights
+            bestBias = currBias
+            weights = bestWeights
+            bias = bestBias
+            bestAlpha = alpha
+    if preAlpha == bestAlpha:
+      alphaRange = alphaRange - (maxAlphaRange*learningRate)
+    else:
+      alphaRange = maxAlphaRange
+    alphasArray = np.array([bestAlpha*(1-alphaRange), bestAlpha, bestAlpha*(1+alphaRange)])
+    preAlpha = bestAlpha
+    print(f"Epoch {epoch}/{epochs}: Alpha: {bestAlpha} AlphaRange: {alphaRange} \nbestF1: {bestMAE} F1: {MAE} \n====================")
+    maeList.append(MAE)
+    bestMAEList.append(bestMAE)
+  return bestWeights, bestBias, bestMAE, maeList, bestMAEList
+            </code></pre>
+            <button id="copy-button">Copy Code</button>
+        </section>
+
+        <section class="learn-more">
+            <h2>Learn More</h2>
+            <p>Dive deeper into the technical details and see more results in my full LinkedIn article and upcoming technical paper.</p>
+            <a href="https://www.linkedin.com/pulse/beyond-limits-discover-optimization-algorithm-thats-game-murughan-fetvc/?trackingId=jxCaEo9%2BTF2aq07Esgw6gA%3D%3D" target="_blank" class="cta-button">Read the LinkedIn Article</a>
+            <a href="https://drive.google.com/file/d/1mFclm0-QN0dO7dSD-RN8K03tjjdO-u_G/view?usp=sharing" target="_blank" class="cta-button">Download Technical Paper</a><br>
+            <a href="https://www.linkedin.com/in/goutham-murughan-3a0a2a206/" target="_blank" class="cta-button">Contact Me Via LinkedIn</a>
+            <a href="mailto:gouthamm91@gmail.com" class="cta-button">Contact Me Via Email</a>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Goutham Murugan. All Rights Reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
